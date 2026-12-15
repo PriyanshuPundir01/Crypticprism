@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrypticPrism // Simple & Secure Image Crypto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
+  <defs>
+    <radialGradient id="g-sun" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></radialGradient>
+    <radialGradient id="g-moon" cx="30%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0284c7"/></radialGradient>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient>
+    <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+  </defs>
+  <symbol id="i-sun" viewBox="0 0 32 32"><g stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"><line x1="16" y1="2.5" x2="16" y2="5.5"/><line x1="16" y1="26.5" x2="16" y2="29.5"/><line x1="2.5" y1="16" x2="5.5" y2="16"/><line x1="26.5" y1="16" x2="29.5" y2="16"/><line x1="6.4" y1="6.4" x2="8.6" y2="8.6"/><line x1="23.4" y1="23.4" x2="25.6" y2="25.6"/><line x1="25.6" y1="6.4" x2="23.4" y2="8.6"/><line x1="8.6" y1="23.4" x2="6.4" y2="25.6"/></g><circle cx="16" cy="16" r="7.5" fill="url(#g-sun)"/><circle cx="13.5" cy="13.5" r="2.3" fill="#fff" opacity="0.55"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 32 32"><path d="M22.5 19.8A9.5 9.5 0 0 1 12.2 9.5a9.6 9.6 0 0 1 .9-4.1A10.5 10.5 0 1 0 26.6 18.9a9.5 9.5 0 0 1-4.1.9Z" fill="url(#g-moon)" stroke="#38bdf8" stroke-width="0.6"/><circle cx="23.5" cy="7.5" r="1.5" fill="#e0f2fe"/><circle cx="26.5" cy="11.5" r="1" fill="#7dd3fc"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="url(#g-metal)" stroke-width="2.5" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3.2" fill="url(#g-blue)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/><circle cx="12" cy="15.2" r="1.7" fill="#fff"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9.5L5 20v-4A2.5 2.5 0 0 1 4 13.5Z" fill="url(#g-blue)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/><circle cx="9" cy="9.5" r="1.2" fill="#fff"/><circle cx="12" cy="9.5" r="1.2" fill="#fff"/><circle cx="15" cy="9.5" r="1.2" fill="#fff"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="url(#g-blue)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/><rect x="6" y="6" width="5" height="5" rx="1" fill="#fff"/><rect x="13" y="6" width="5" height="5" rx="1" fill="#fff" opacity="0.9"/><rect x="6" y="13" width="5" height="5" rx="1" fill="#fff" opacity="0.9"/><rect x="13.5" y="13.5" width="4" height="4" rx="0.8" fill="#03121a"/></symbol>
+  <symbol id="i-img" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="4.5" fill="url(#g-blue)" stroke="rgba(255,255,255,0.4)" stroke-width="0.9"/><circle cx="11" cy="12" r="2.6" fill="#fef08a"/><path d="M5.5 23l6.5-6.5 4.2 4 4.3-4.8L26.5 23Z" fill="#042f4b" opacity="0.72"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 3L5 7.5v8.2c0 6.8 4.7 12.6 11 14.3 6.3-1.7 11-7.5 11-14.3V7.5L16 3Z" fill="url(#g-blue)" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/><path d="M11.5 16.2l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<canvas id="prism-bg" aria-hidden="true"></canvas>
+
+<header>
+    <div class="brand">
+        <div class="prism-logo"></div>
+        <div>
+            <div class="brand-title">CRYPTICPRISM</div>
+            <div class="brand-subtitle">Image Encryption · Hidden Text · Barcode</div>
+        </div>
+    </div>
+
+    <button type="button" id="theme-btn" class="theme-toggle" onclick="toggleTheme()" title="Switch Day / Night Mode" aria-label="Toggle Day or Night Mode"><svg class="theme-ico" width="32" height="32"><use href="#i-moon"/></svg></button>
+</header>
+
+<main class="main-container">
+    <nav class="nav-tabs nav-center" role="tablist">
+        <button class="tab-btn active" data-tab="cipher" onclick="switchTab('cipher', this)"><svg class="tab-ico"><use href="#i-lock"/></svg> Lock / Unlock</button>
+        <button class="tab-btn" data-tab="stego" onclick="switchTab('stego', this)"><svg class="tab-ico"><use href="#i-chat"/></svg> Secret Text</button>
+        <button class="tab-btn" data-tab="barcode" onclick="switchTab('barcode', this)"><svg class="tab-ico"><use href="#i-qr"/></svg> Barcode</button>
+    </nav>
+
+    <section id="tab-cipher" class="tab-content active">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2>Lock or Unlock Image</h2>
+                        <p class="hint">Turn any image into unreadable noise, or restore it with your password.</p>
+                    </div>
+                    <button type="button" class="btn-mini" onclick="loadSampleImage('cipher')">✨ Try Demo</button>
+                </div>
+
+                <div class="step-label">1. Pick an image</div>
+                <div class="dropzone" id="cipher-dropzone">
+                    <input type="file" id="cipher-file" accept="image/*" onchange="handleFileSelect('cipher')">
+                    <div class="dropzone-icon"><svg class="dz-ico"><use href="#i-img"/></svg></div>
+                    <div class="dropzone-text">Drop image here or click to choose</div>
+                    <div class="dropzone-sub">PNG, JPG, WEBP supported</div>
+                </div>
+                <div class="preview-box" id="cipher-src-preview" style="display:none;">
+                    <img id="cipher-src-img" src="" alt="Selected Image">
+                </div>
+
+                <div class="step-label">2. Enter a password</div>
+                <div class="input-wrap">
+                    <input type="password" id="cipher-key" placeholder="Type password or click dice..." oninput="updateKeyStrength(this.value)">
+                    <button type="button" class="btn-icon-in" style="right:42px" onclick="togglePass('cipher-key', this)" title="Show/Hide">👁️</button>
+                    <button type="button" class="btn-icon-in" onclick="generateKey()" title="Generate strong password">🎲</button>
+                </div>
+                <div class="strength-row">
+                    <div class="meter-track"><div id="key-strength-bar" class="meter-fill"></div></div>
+                    <span id="key-strength-lbl" class="strength-lbl">No password</span>
+                </div>
+
+                <details class="adv-box">
+                    <summary>⚙️ Encryption Options</summary>
+                    <div class="adv-body">
+                        <label for="cipher-algo">Encryption Method</label>
+                        <select id="cipher-algo">
+                            <option value="aes-gcm">AES-256-GCM (Best Security · Recommended)</option>
+                            <option value="chacha20">ChaCha20-Poly1305 (Fast Modern Cipher)</option>
+                            <option value="permutation">Visual Scramble (Same size pixel shuffle)</option>
+                        </select>
+
+                        <label for="cipher-kdf" style="margin-top:10px;">Password Protection</label>
+                        <select id="cipher-kdf">
+                            <option value="standard">Standard (Fast)</option>
+                            <option value="paranoid">Extra Strong (Slows brute-force)</option>
+                        </select>
+
+                        <label class="check-pill">
+                            <input type="checkbox" id="cipher-burn">
+                            <span>🔥 Self-destruct from server right after download</span>
+                        </label>
+                    </div>
+                </details>
+
+                <div class="btn-row">
+                    <button class="btn btn-encrypt" onclick="executeCipher('encrypt')">🔒 Lock Image</button>
+                    <button class="btn btn-decrypt" onclick="executeCipher('decrypt')">🔓 Unlock Image</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2>Result Preview</h2>
+                    <div id="cipher-view-toggle" class="pill-switch" style="display:none;">
+                        <button class="active" onclick="setSplitMode(true, this)">Compare</button>
+                        <button onclick="setSplitMode(false, this)">Result Only</button>
+                    </div>
+                </div>
+
+                <div id="cipher-res-placeholder" class="placeholder-box">
+                    <div class="placeholder-icon"><svg class="ph-ico"><use href="#i-shield"/></svg></div>
+                    <div>Your encrypted or decrypted image will appear here.</div>
+                    <div class="hint" style="margin-top:6px;">Tip: Click <strong>✨ Try Demo</strong> on the left to test in 1 click!</div>
+                </div>
+
+                <div id="cipher-res-content" style="display:none;">
+                    <div class="split-wrap" id="cipher-split-wrap">
+                        <img id="cipher-res-img" class="split-base" src="" alt="Result">
+                        <div class="split-top" id="cipher-split-top">
+                            <img id="cipher-cmp-orig" src="" alt="Original">
+                        </div>
+                        <div class="split-handle" id="cipher-split-handle"><span>◀▶</span></div>
+                        <span class="split-tag left">BEFORE</span>
+                        <span class="split-tag right">AFTER</span>
+                    </div>
+
+                    <div class="score-bar">
+                        <span>Security Randomness: <strong id="cipher-diffusion">-</strong></span>
+                        <span id="cipher-filename" class="muted-mono"></span>
+                    </div>
+
+                    <div class="btn-row" style="margin-top:0.85rem;">
+                        <a id="cipher-download-btn" href="#" class="btn btn-action" style="text-decoration:none; text-align:center;" download>📥 Download PNG</a>
+                        <button class="btn btn-secondary" onclick="pipeCipher('barcode')">📊 Make Barcode</button>
+                    </div>
+
+                    <div class="pipe-row">
+                        <button class="btn-mini" onclick="pipeCipher('self')">↻ Use Result as Input</button>
+                        <button class="btn-mini" onclick="copyText('cipher-sha')">📋 Copy ID Hash</button>
+                        <span id="cipher-sha" style="display:none;"></span>
+                    </div>
+
+                    <details class="adv-box" style="margin-top:0.9rem;">
+                        <summary>📈 View Color Distribution Chart</summary>
+                        <div class="chart-box" style="margin-top:8px;">
+                            <canvas id="cipher-histogram"></canvas>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-stego" class="tab-content">
+        <div class="card card-center">
+            <div class="card-head">
+                <div>
+                    <h2>Secret Text in Image</h2>
+                    <p class="hint">Hide a private note inside an ordinary photo without changing how it looks.</p>
+                </div>
+                <div class="pill-switch">
+                    <button class="active" onclick="toggleMode('stego', 'hide', this)">Hide Text</button>
+                    <button onclick="toggleMode('stego', 'read', this)">Read Text</button>
+                </div>
+            </div>
+
+            <div id="stego-mode-hide">
+                <div class="card-head" style="margin-top:0.5rem;">
+                    <div class="step-label" style="margin:0;">1. Choose cover image</div>
+                    <button type="button" class="btn-mini" onclick="loadSampleImage('stego-embed')">✨ Try Demo</button>
+                </div>
+                <div class="dropzone" id="stego-embed-dropzone">
+                    <input type="file" id="stego-embed-file" accept="image/*" onchange="handleFileSelect('stego-embed')">
+                    <div class="dropzone-icon"><svg class="dz-ico"><use href="#i-img"/></svg></div>
+                    <div class="dropzone-text">Drop any image to hide text inside</div>
+                </div>
+                <div class="preview-box" id="stego-embed-preview" style="display:none;">
+                    <img id="stego-embed-img" src="" alt="Carrier">
+                </div>
+
+                <div class="step-label">2. Type your secret message</div>
+                <textarea id="stego-message" placeholder="Write your secret text here..." oninput="updateStegoCapacity()"></textarea>
+                <div class="strength-row">
+                    <div class="meter-track"><div id="stego-cap-bar" class="meter-fill"></div></div>
+                    <span id="stego-cap-lbl" class="strength-lbl">0 bytes</span>
+                </div>
+
+                <div class="step-label">3. Optional password (extra protection)</div>
+                <div class="input-wrap">
+                    <input type="password" id="stego-passphrase" placeholder="Leave blank or add a password">
+                    <button type="button" class="btn-icon-in" onclick="togglePass('stego-passphrase', this)">👁️</button>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-action" onclick="executeStegoEmbed()">🔒 Hide Message in Image</button>
+                </div>
+
+                <div id="stego-embed-result" style="display:none; margin-top:1.25rem;">
+                    <div class="verify-box verdict-ok">✅ Message hidden! Visually identical PNG is ready.</div>
+                    <div class="btn-row" style="margin-top:0.75rem;">
+                        <a id="stego-embed-download" href="#" class="btn btn-action" style="text-decoration:none; text-align:center;" download>📥 Download Image</a>
+                        <button class="btn btn-secondary" onclick="pipeStegoToExtract()">🔍 Test Reading It</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="stego-mode-read" style="display:none;">
+                <div class="step-label">1. Pick image containing a hidden message</div>
+                <div class="dropzone" id="stego-extract-dropzone">
+                    <input type="file" id="stego-extract-file" accept="image/*" onchange="handleFileSelect('stego-extract')">
+                    <div class="dropzone-icon"><svg class="dz-ico"><use href="#i-shield"/></svg></div>
+                    <div class="dropzone-text">Drop stego PNG image here</div>
+                </div>
+                <div class="preview-box" id="stego-extract-preview" style="display:none;">
+                    <img id="stego-extract-img" src="" alt="Stego Image">
+                </div>
+
+                <div class="step-label">2. Password (only if locked)</div>
+                <div class="input-wrap">
+                    <input type="password" id="stego-extract-pass" placeholder="Enter password if protected">
+                    <button type="button" class="btn-icon-in" onclick="togglePass('stego-extract-pass', this)">👁️</button>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-decrypt" onclick="executeStegoExtract()">🔓 Reveal Secret Message</button>
+                </div>
+
+                <div id="stego-read-box" style="display:none; margin-top:1rem;">
+                    <div class="label-row">
+                        <span class="step-label" style="margin:0;">Recovered Message</span>
+                        <div>
+                            <button type="button" class="btn-mini" onclick="copyText('stego-recovered')">📋 Copy</button>
+                            <button type="button" class="btn-mini" onclick="document.getElementById('stego-recovered').value=''">🧹 Clear</button>
+                        </div>
+                    </div>
+                    <textarea id="stego-recovered" readonly style="margin-top:6px;"></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-barcode" class="tab-content">
+        <div class="card card-center">
+            <div class="card-head">
+                <div>
+                    <h2>Image Barcode Studio</h2>
+                    <p class="hint">Create a scannable barcode ID for any image, or check if an image is authentic.</p>
+                </div>
+                <div class="pill-switch">
+                    <button id="btn-bar-create" class="active" onclick="toggleMode('barcode', 'create', this)">Create Barcode</button>
+                    <button id="btn-bar-verify" onclick="toggleMode('barcode', 'verify', this)">Verify Image</button>
+                </div>
+            </div>
+
+            <div id="barcode-mode-create">
+                <div class="card-head" style="margin-top:0.5rem;">
+                    <div class="step-label" style="margin:0;">1. Pick an image</div>
+                    <button type="button" class="btn-mini" onclick="loadSampleImage('barcode')">✨ Try Demo</button>
+                </div>
+                <div class="dropzone" id="barcode-dropzone">
+                    <input type="file" id="barcode-file" accept="image/*" onchange="handleFileSelect('barcode')">
+                    <div class="dropzone-icon"><svg class="dz-ico"><use href="#i-qr"/></svg></div>
+                    <div class="dropzone-text">Drop image here to generate its barcode</div>
+                </div>
+                <div class="preview-box" id="barcode-src-preview" style="display:none;">
+                    <img id="barcode-src-img" src="" alt="Barcode Source">
+                </div>
+
+                <div class="step-label">2. Label (optional)</div>
+                <input type="text" id="barcode-tag" maxlength="28" placeholder="e.g. PASSPORT-PHOTO or ART-01">
+
+                <details class="adv-box">
+                    <summary>⚙️ Barcode Style & Security</summary>
+                    <div class="adv-body">
+                        <label for="barcode-kind">Barcode Output</label>
+                        <select id="barcode-kind">
+                            <option value="both">Both (QR Code + 1D Barcode Separate)</option>
+                            <option value="qr">QR Code Only (Scan to Open Image)</option>
+                            <option value="code128">1D Code-128B Barcode Only</option>
+                        </select>
+                        <label for="barcode-style" style="margin-top:10px;">Card Look</label>
+                        <select id="barcode-style">
+                            <option value="cyber">Dark Cyber Card</option>
+                            <option value="classic">White Printable Barcode</option>
+                        </select>
+                        <label for="barcode-hmac" style="margin-top:10px;">Secret Anti-Forgery Key (Optional)</label>
+                        <input type="password" id="barcode-hmac" placeholder="Optional key to prevent fake barcodes">
+                    </div>
+                </details>
+
+                <div class="btn-row">
+                    <button class="btn btn-action" onclick="executeBarcodeGen()">⚡ Generate Barcode</button>
+                </div>
+
+                <div id="barcode-result" style="display:none; margin-top:1.25rem;">
+                    <div class="grid-2" style="gap:1rem;">
+                        <div id="qr-card-wrap" style="display:none;">
+                            <div class="step-label" style="margin-top:0;">📱 QR Code (Opens Image)</div>
+                            <div class="preview-box"><img id="qr-res-img" src="" alt="QR Code"></div>
+                            <a id="qr-download" href="#" class="btn btn-action" style="display:block;text-decoration:none;text-align:center;margin-top:8px;" download>📥 Download QR PNG</a>
+                        </div>
+                        <div id="bar1d-card-wrap" style="display:none;">
+                            <div class="step-label" style="margin-top:0;">🏷️ 1D Code-128B Barcode</div>
+                            <div class="preview-box"><img id="bar1d-res-img" src="" alt="1D Barcode"></div>
+                            <a id="bar1d-download" href="#" class="btn btn-action" style="display:block;text-decoration:none;text-align:center;margin-top:8px;" download>📥 Download 1D PNG</a>
+                        </div>
+                    </div>
+                    <div class="score-bar">
+                        <span>📱 Scan URL: <a id="barcode-scan-link" href="#" target="_blank" style="color:var(--accent);text-decoration:none;">-</a></span>
+                        <button type="button" class="btn-mini" onclick="copyText('barcode-scan-link')">📋 Copy</button>
+                    </div>
+                    <div class="btn-row" style="margin-top:0.75rem;">
+                        <button class="btn btn-secondary" onclick="pipeBarcodeToVerify()">🛡️ Verify Image Using This Barcode</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="barcode-mode-verify" style="display:none;">
+                <div class="step-label">1. Upload the Barcode PNG</div>
+                <div class="dropzone" id="bverify-dropzone">
+                    <input type="file" id="bverify-file" accept="image/*" onchange="handleFileSelect('bverify')">
+                    <div class="dropzone-icon"><svg class="dz-ico"><use href="#i-qr"/></svg></div>
+                    <div class="dropzone-text">Drop CrypticPrism Barcode PNG</div>
+                </div>
+                <div class="preview-box" id="bverify-preview" style="display:none;">
+                    <img id="bverify-img" src="" alt="Barcode">
+                </div>
+
+                <div class="step-label">2. Upload Image to Check (optional)</div>
+                <div class="dropzone" id="btarget-dropzone" style="padding:1.1rem;">
+                    <input type="file" id="btarget-file" accept="image/*" onchange="handleFileSelect('btarget')">
+                    <div class="dropzone-text">Drop original or suspect image to compare</div>
+                </div>
+                <div class="preview-box" id="btarget-preview" style="display:none;">
+                    <img id="btarget-img" src="" alt="Target">
+                </div>
+
+                <details class="adv-box">
+                    <summary>🔑 Secret Key (if barcode was signed)</summary>
+                    <div class="adv-body">
+                        <input type="password" id="bverify-hmac" placeholder="Enter anti-forgery key if used">
+                    </div>
+                </details>
+
+                <div class="btn-row">
+                    <button class="btn btn-decrypt" onclick="executeBarcodeVerify()">✅ Check Authenticity</button>
+                </div>
+
+                <div id="bverify-output" class="verify-box" style="display:none;"></div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div class="toast-container" id="toasts"></div>
+<footer>CRYPTICPRISM · Simple, Private & Verifiable Image Protection</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
