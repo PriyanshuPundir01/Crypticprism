@@ -360,6 +360,8 @@ async function executeBarcodeVerify() {
 
 document.addEventListener('DOMContentLoaded', () => {
     applyTheme(localStorage.getItem('cp_theme') === 'day');
+    const qTab = new URLSearchParams(location.search).get('tab');
+    if (['cipher', 'stego', 'barcode'].includes(qTab)) switchTab(qTab);
     initSplitSlider();
     document.querySelectorAll('.dropzone').forEach(dz => {
         ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, () => dz.classList.add('dragover')));

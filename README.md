@@ -55,11 +55,26 @@
 <div align="center">
 
 <kbd>
-  <img src="CrypticPrism_UI.png" alt="CrypticPrism Live Web Interface" width="92%" style="border-radius: 8px; border: 2px solid #00f0ff; box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);" />
+  <img src="CrypticPrism_UI.png" alt="CrypticPrism Lock and Unlock Interface" width="92%" style="border-radius: 8px; border: 2px solid #00f0ff; box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);" />
 </kbd>
-
 <br/>
-<sub style="font-family: 'Bookman Old Style', 'URW Bookman', serif;"><b>◈ Figure 1.0:</b> CrypticPrism Night Mode interface with 3D icons, centered Lock/Secret/Barcode tabs, CSPRNG key generator, and Day/Night toggle.</sub>
+<sub style="font-family: 'Bookman Old Style', 'URW Bookman', serif;"><b>◈ Figure 1.0:</b> <b>Lock / Unlock</b> — AEAD &amp; Visual Scramble encryption with CSPRNG key generator, Before/After slider, and Day/Night toggle.</sub>
+
+<br/><br/>
+
+<kbd>
+  <img src="CrypticPrism_Stego.png" alt="CrypticPrism Secret Text Steganography Interface" width="92%" style="border-radius: 8px; border: 2px solid #00ff9d; box-shadow: 0 0 30px rgba(0, 255, 157, 0.2);" />
+</kbd>
+<br/>
+<sub style="font-family: 'Bookman Old Style', 'URW Bookman', serif;"><b>◈ Figure 1.1:</b> <b>Secret Text</b> — Authenticated LSB steganography with live byte capacity meter and Hide/Read mode switch.</sub>
+
+<br/><br/>
+
+<kbd>
+  <img src="CrypticPrism_Barcode.png" alt="CrypticPrism Image Barcode Studio Interface" width="92%" style="border-radius: 8px; border: 2px solid #38bdf8; box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);" />
+</kbd>
+<br/>
+<sub style="font-family: 'Bookman Old Style', 'URW Bookman', serif;"><b>◈ Figure 1.2:</b> <b>Image Barcode Studio</b> — Separate scannable QR Code + 1D Code-128B generator and HMAC/dHash image verifier.</sub>
 
 </div>
 
