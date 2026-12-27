@@ -200,6 +200,7 @@ function renderHistogram(canvasId, outHist, origHist) {
 }
 
 async function dataUrlToContext(dataUrl, filename, targetCtx, targetTab) {
+    if (!/^data:image\/png;base64,/i.test(dataUrl || '')) return;
     const blob = await (await fetch(dataUrl)).blob();
     loadFileIntoContext(targetCtx, new File([blob], filename, { type: 'image/png' }), dataUrl);
     if (targetTab) switchTab(targetTab);

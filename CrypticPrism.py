@@ -13,19 +13,35 @@ import hashlib
 import secrets
 from collections import defaultdict
 from functools import wraps
-import werkzeug
-if not hasattr(werkzeug, '__version__'):
-    werkzeug.__version__ = "3.0.0"
 
+import bcrypt
 import cv2
 import numpy as np
+from dotenv import load_dotenv
 from PIL import Image, ImageDraw
 from flask import Flask, request, jsonify, send_file, render_template, render_template_string
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 
+load_dotenv()
 Image.MAX_IMAGE_PIXELS = 25_000_000
+
+def _validated_port() -> int:
+    raw = os.environ.get('PORT', '5050').strip()
+    if not raw.isdigit() or not (1 <= int(raw) <= 65535):
+        raise RuntimeError("Invalid PORT environment variable.")
+    return int(raw)
+
+def _validated_origins() -> set[str]:
+    origins = {o.strip().rstrip('/') for o in os.environ.get('CRYPTIC_ALLOWED_ORIGINS', '').split(',') if o.strip()}
+    for o in origins:
+        if not re.match(r'^https?://[^\s/]+$', o):
+            raise RuntimeError(f"Invalid origin in CRYPTIC_ALLOWED_ORIGINS: {o}")
+    return origins
+
+APP_PORT = _validated_port()
+ALLOWED_ORIGINS = _validated_origins()
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024
@@ -40,12 +56,6 @@ os.makedirs(VAULT_FOLDER, exist_ok=True)
 DOWNLOAD_CACHE = {}
 CACHE_TTL_SECONDS = 900
 RATE_BUCKETS = defaultdict(list)
-
-ALLOWED_ORIGINS = {
-    o.strip().rstrip('/')
-    for o in os.environ.get('CRYPTIC_ALLOWED_ORIGINS', '').split(',')
-    if o.strip()
-}
 
 MAGIC_AES_LEGACY = b"CP_AES01"
 MAGIC_AEAD = b"CPAEAD02"
@@ -79,17 +89,17 @@ CODE128_PATTERNS = (
 )
 
 
-def hash_password(secret: str, salt: bytes | None = None) -> str:
-    salt = salt or secrets.token_bytes(16)
-    digest = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=310_000).derive(secret.encode('utf-8'))
-    return f"{salt.hex()}${digest.hex()}"
+def _prehash(secret: str) -> bytes:
+    return hashlib.sha256(secret.encode('utf-8')).hexdigest().encode('ascii')
+
+
+def hash_password(secret: str) -> str:
+    return bcrypt.hashpw(_prehash(secret), bcrypt.gensalt(rounds=12)).decode('ascii')
 
 
 def verify_password(secret: str, stored_hash: str) -> bool:
     try:
-        salt_hex, digest_hex = stored_hash.split('$', 1)
-        candidate = hash_password(secret, bytes.fromhex(salt_hex))
-        return hmac.compare_digest(candidate, f"{salt_hex}${digest_hex}")
+        return bcrypt.checkpw(_prehash(secret), stored_hash.encode('ascii'))
     except Exception:
         return False
 
@@ -174,6 +184,8 @@ def add_security_headers(resp):
         resp.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
         resp.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
         resp.headers['Vary'] = 'Origin'
+    if request.is_secure or os.environ.get('CRYPTIC_ENABLE_HSTS') == '1':
+        resp.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     if request.path.startswith(('/api/', '/download/')):
         resp.headers['Cache-Control'] = 'no-store'
     return resp
@@ -793,11 +805,10 @@ def home():
 
 
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5050))
     lan_ip = get_lan_ip()
     print("---------------------------------------------------------------")
     print("   CRYPTICPRISM // SECURE IMAGE CRYPTO, STEGO & BARCODE SUITE")
-    print(f"   LOCAL : http://127.0.0.1:{port}")
-    print(f"   DEVICE: http://{lan_ip}:{port}  (Same Wi-Fi QR Scan)")
+    print(f"   LOCAL : http://127.0.0.1:{APP_PORT}")
+    print(f"   DEVICE: http://{lan_ip}:{APP_PORT}  (Same Wi-Fi QR Scan)")
     print("---------------------------------------------------------------")
-    app.run(host='0.0.0.0', port=port, debug=False)
+    app.run(host='0.0.0.0', port=APP_PORT, debug=False)
