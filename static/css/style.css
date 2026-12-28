@@ -49,7 +49,7 @@ body {
         linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     color: var(--text); font-family: var(--sans);
-    min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+    min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden;
     transition: background-color 0.25s, color 0.25s;
 }
 
@@ -285,3 +285,43 @@ body.day .split-handle span { color: #fff; }
 .toast.success { border-color: var(--green); }
 
 footer { padding: 1.1rem; text-align: center; font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--border); }
+
+.grid-2 > *, .card, .input-wrap, .input-wrap input { min-width: 0; }
+
+@media (max-width: 640px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+    header { padding: 0.65rem 0.9rem; }
+    .brand { min-width: 0; gap: 8px; }
+    .prism-logo { width: 28px; height: 28px; flex-shrink: 0; }
+    .brand-title { font-size: 1.05rem; }
+    .brand-subtitle { font-size: 0.64rem; }
+    .main-container { margin: 0.85rem auto 1.4rem; padding: 0 0.75rem; width: 100%; }
+    .nav-tabs.nav-center { width: 100%; margin-bottom: 1rem; gap: 4px; padding: 4px; }
+    .tab-btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 8px 4px; font-size: 0.74rem; gap: 4px; white-space: nowrap; }
+    .tab-ico { width: 14px; height: 14px; flex-shrink: 0; }
+    .card { padding: 1rem; border-radius: 14px; width: 100%; }
+    .card-head { flex-wrap: wrap; gap: 8px; }
+    .pill-switch { width: 100%; }
+    .pill-switch button { flex: 1; text-align: center; padding: 6px 8px; }
+    .dropzone { padding: 1.2rem 0.75rem; }
+    input[type="text"], input[type="password"], textarea, select { font-size: 16px; width: 100%; max-width: 100%; }
+    .split-wrap { height: 220px; }
+    .split-base, .split-top img { max-height: 206px; }
+    .score-bar { flex-wrap: wrap; word-break: break-all; font-size: 0.78rem; }
+    .placeholder-box { padding: 2.5rem 0.75rem; }
+    .toast-container { left: 12px; right: 12px; bottom: 12px; }
+}
+
+@media (max-width: 540px) {
+    .btn-row { flex-direction: column; }
+    .btn { width: 100%; min-height: 44px; }
+}
+
+@media (max-width: 400px) {
+    .tab-btn { font-size: 0.7rem; padding: 7px 3px; white-space: normal; text-align: center; line-height: 1.15; }
+}
+
+@media (max-height: 520px) {
+    header { position: static; }
+    .main-container { margin-top: 0.6rem; }
+}
