@@ -1,0 +1,6 @@
+.env
+.env.*
+chroma_downloads/
+__pycache__/
+*.pyc
+CrypticPrism_*.png

@@ -5,4 +5,4 @@ bcrypt>=5.0.0
 python-dotenv>=1.0.0
 pillow>=11.0.0
 numpy>=2.0.0
-opencv-python>=4.10.0
+opencv-python-headless>=4.10.0

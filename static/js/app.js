@@ -1,6 +1,36 @@
 const selectedFiles = {};
 const lastResults = {};
 const stegoMaxBytes = { val: 0 };
+const blobUrls = {};
+
+function dataUrlToBlob(dataUrl) {
+    const b64 = dataUrl.split(',')[1] || '';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'image/png' });
+}
+
+function setDownloadLink(elId, item, fallbackBurn = false) {
+    const el = document.getElementById(elId);
+    if (!el || !item) return;
+    el.download = item.filename || 'crypticprism.png';
+    if (fallbackBurn && /^[0-9a-f-]{36}$/i.test(item.token || '')) {
+        el.href = '/download/' + item.token;
+        return;
+    }
+    if (/^data:image\/png;base64,/i.test(item.preview_url || '')) {
+        if (blobUrls[elId]) URL.revokeObjectURL(blobUrls[elId]);
+        blobUrls[elId] = URL.createObjectURL(dataUrlToBlob(item.preview_url));
+        el.href = blobUrls[elId];
+    }
+}
+
+async function postForm(url, fd) {
+    const res = await fetch(url, { method: 'POST', body: fd });
+    if (res.status === 413) throw new Error("Image too large (max 4 MB on Vercel).");
+    return res.json();
+}
 
 const PREVIEW_MAP = {
     'cipher': ['cipher-src-preview', 'cipher-src-img'],
@@ -199,10 +229,9 @@ function renderHistogram(canvasId, outHist, origHist) {
     ctx.setLineDash([]); ctx.globalAlpha = 1;
 }
 
-async function dataUrlToContext(dataUrl, filename, targetCtx, targetTab) {
+function dataUrlToContext(dataUrl, filename, targetCtx, targetTab) {
     if (!/^data:image\/png;base64,/i.test(dataUrl || '')) return;
-    const blob = await (await fetch(dataUrl)).blob();
-    loadFileIntoContext(targetCtx, new File([blob], filename, { type: 'image/png' }), dataUrl);
+    loadFileIntoContext(targetCtx, new File([dataUrlToBlob(dataUrl)], filename, { type: 'image/png' }), dataUrl);
     if (targetTab) switchTab(targetTab);
 }
 
@@ -246,7 +275,7 @@ async function executeCipher(action) {
     fd.append('action', action);
 
     try {
-        const data = await (await fetch('/api/cipher', { method: 'POST', body: fd })).json();
+        const data = await postForm('/api/cipher', fd);
         if (!data.success) return showToast(data.error, "error");
         lastResults.cipher = data;
         document.getElementById('cipher-res-placeholder').style.display = 'none';
@@ -255,13 +284,12 @@ async function executeCipher(action) {
         document.getElementById('cipher-res-img').src = data.preview_url;
         document.getElementById('cipher-cmp-orig').src = document.getElementById('cipher-src-img').src;
         document.getElementById('cipher-filename').textContent = data.filename + (data.burn ? ' 🔥' : '');
-        const tokenOk = /^[0-9a-f-]{36}$/i.test(data.token || '');
-        document.getElementById('cipher-download-btn').href = tokenOk ? '/download/' + data.token : '#';
+        setDownloadLink('cipher-download-btn', data, data.burn);
         document.getElementById('cipher-sha').textContent = data.sha256;
         document.getElementById('cipher-diffusion').textContent = data.out_metrics.entropy.diffusion_score + '%';
         renderHistogram('cipher-histogram', data.out_metrics.histogram, data.orig_metrics.histogram);
         showToast(action === 'encrypt' ? "Image locked!" : "Image unlocked!", "success");
-    } catch { showToast("Server error", "error"); }
+    } catch (e) { showToast(e.message || "Server error", "error"); }
 }
 
 async function executeStegoEmbed() {
@@ -274,13 +302,13 @@ async function executeStegoEmbed() {
     fd.append('file', file); fd.append('message', msg);
     fd.append('passphrase', document.getElementById('stego-passphrase').value.trim());
     try {
-        const data = await (await fetch('/api/stego/embed', { method: 'POST', body: fd })).json();
+        const data = await postForm('/api/stego/embed', fd);
         if (!data.success) return showToast(data.error, "error");
         lastResults.stego = data;
         document.getElementById('stego-embed-result').style.display = 'block';
-        document.getElementById('stego-embed-download').href = /^[0-9a-f-]{36}$/i.test(data.token || '') ? '/download/' + data.token : '#';
+        setDownloadLink('stego-embed-download', data);
         showToast("Message hidden in image!", "success");
-    } catch { showToast("Error hiding message", "error"); }
+    } catch (e) { showToast(e.message || "Error hiding message", "error"); }
 }
 
 async function executeStegoExtract() {
@@ -291,13 +319,13 @@ async function executeStegoExtract() {
     fd.append('file', file);
     fd.append('passphrase', document.getElementById('stego-extract-pass').value.trim());
     try {
-        const data = await (await fetch('/api/stego/extract', { method: 'POST', body: fd })).json();
+        const data = await postForm('/api/stego/extract', fd);
         if (!data.success) return showToast(data.error, "error");
         if (data.result.requires_key) return showToast("This message is locked — enter the password!", "error");
         document.getElementById('stego-read-box').style.display = 'block';
         document.getElementById('stego-recovered').value = data.result.message;
         showToast("Secret message revealed!", "success");
-    } catch { showToast("Extraction error", "error"); }
+    } catch (e) { showToast(e.message || "Extraction error", "error"); }
 }
 
 async function executeBarcodeGen() {
@@ -311,7 +339,7 @@ async function executeBarcodeGen() {
     fd.append('hmac_key', document.getElementById('barcode-hmac').value);
 
     try {
-        const data = await (await fetch('/api/barcode/generate', { method: 'POST', body: fd })).json();
+        const data = await postForm('/api/barcode/generate', fd);
         if (!data.success) return showToast(data.error, "error");
         lastResults.barcode = data;
         document.getElementById('barcode-result').style.display = 'block';
@@ -319,7 +347,7 @@ async function executeBarcodeGen() {
             document.getElementById(wrapId).style.display = item ? 'block' : 'none';
             if (item) {
                 document.getElementById(imgId).src = item.preview_url;
-                document.getElementById(dlId).href = /^[0-9a-f-]{36}$/i.test(item.token || '') ? '/download/' + item.token : '#';
+                setDownloadLink(dlId, item);
             }
         };
         showPair('qr-card-wrap', 'qr-res-img', 'qr-download', data.qr);
@@ -329,7 +357,7 @@ async function executeBarcodeGen() {
         link.href = safeUrl;
         link.textContent = safeUrl;
         showToast("Barcodes generated!", "success");
-    } catch { showToast("Barcode generation failed", "error"); }
+    } catch (e) { showToast(e.message || "Barcode generation failed", "error"); }
 }
 
 async function executeBarcodeVerify() {
@@ -343,7 +371,7 @@ async function executeBarcodeVerify() {
     fd.append('hmac_key', document.getElementById('bverify-hmac').value);
 
     try {
-        const data = await (await fetch('/api/barcode/verify', { method: 'POST', body: fd })).json();
+        const data = await postForm('/api/barcode/verify', fd);
         if (!data.success) return showToast(data.error, "error");
         const v = data.verification, m = v.barcode_meta, box = document.getElementById('bverify-output');
         box.style.display = 'block'; box.className = 'verify-box';

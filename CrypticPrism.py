@@ -11,6 +11,7 @@ import socket
 import struct
 import hashlib
 import secrets
+import tempfile
 from collections import defaultdict
 from functools import wraps
 
@@ -43,13 +44,15 @@ def _validated_origins() -> set[str]:
 APP_PORT = _validated_port()
 ALLOWED_ORIGINS = _validated_origins()
 
+IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] = (4 if IS_VERCEL else 32) * 1024 * 1024
 app.config['SECRET_KEY'] = os.environ.get('CRYPTIC_SECRET_KEY') or secrets.token_bytes(32)
 app.config['DEBUG'] = False
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DOWNLOAD_FOLDER = os.path.join(BASE_DIR, 'chroma_downloads')
+DOWNLOAD_FOLDER = os.path.join(tempfile.gettempdir(), 'crypticprism') if IS_VERCEL else os.path.join(BASE_DIR, 'chroma_downloads')
 VAULT_FOLDER = os.path.join(DOWNLOAD_FOLDER, 'vault')
 os.makedirs(VAULT_FOLDER, exist_ok=True)
 
@@ -400,6 +403,8 @@ def get_lan_ip() -> str:
 
 
 def build_scan_base_url(req) -> str:
+    if IS_VERCEL:
+        return f"https://{req.host}"
     host = req.host.split(':')[0].lower()
     if host in ('127.0.0.1', 'localhost', '::1'):
         port = req.host.split(':')[1] if ':' in req.host else '5050'
